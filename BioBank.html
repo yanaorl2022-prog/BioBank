@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BioBank — Цифрова скарбничка вчителя біології</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #f5f7fa;
+    color: #1a2332;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: white;
+    padding: 28px 0;
+    box-shadow: 0 4px 20px rgba(16,185,129,0.2);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+  }
+  .logo-icon {
+    width: 48px; height: 48px;
+    background: white;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .logo-text h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+  .logo-text p { font-size: 13px; opacity: 0.9; font-weight: 400; }
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-box {
+    position: relative;
+  }
+  .search-box input {
+    padding: 10px 14px 10px 38px;
+    border: none;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    font-size: 14px;
+    width: 260px;
+    backdrop-filter: blur(10px);
+    outline: none;
+    transition: all 0.2s;
+  }
+  .search-box input::placeholder { color: rgba(255,255,255,0.7); }
+  .search-box input:focus { background: rgba(255,255,255,0.3); width: 300px; }
+  .search-box::before {
+    content: "🔍";
+    position: absolute;
+    left: 12px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+  }
+  .btn {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    backdrop-filter: blur(10px);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.25); }
+  .btn-primary {
+    background: #10b981;
+    color: white;
+  }
+  .btn-primary:hover { background: #059669; transform: translateY(-1px); }
+  .btn-secondary {
+    background: white;
+    color: #1a2332;
+    border: 1px solid #e2e8f0;
+  }
+  .btn-secondary:hover { background: #f8fafc; }
+  .btn-danger {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  .btn-danger:hover { background: #fecaca; }
+  .btn-sm { padding: 6px 10px; font-size: 13px; }
+
+  /* Main */
+  main { padding: 36px 0 60px; }
+  .section-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: #1a2332;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    border: 1px solid #eef2f7;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+    border-color: #10b981;
+  }
+  .card-icon {
+    font-size: 36px;
+    margin-bottom: 12px;
+    display: inline-block;
+  }
+  .card-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    color: #1a2332;
+  }
+  .card-subtitle {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 12px;
+  }
+  .card-count {
+    font-size: 13px;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+  .card-badge {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: #10b981;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  /* Class view */
+  .class-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .back-btn {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { background: #f1f5f9; }
+  .class-title-wrap h2 {
+    font-size: 28px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .class-title-wrap p {
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  .topics-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .topic {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid #eef2f7;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  .topic-header {
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+  }
+  .topic-header:hover { background: #f8fafc; }
+  .topic-title {
+    font-size: 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .topic-title .arrow {
+    transition: transform 0.2s;
+    color: #94a3b8;
+  }
+  .topic.open .topic-title .arrow { transform: rotate(90deg); }
+  .topic-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .icon-btn {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { background: #f1f5f9; }
+  .icon-btn.danger:hover { background: #fee2e2; }
+
+  .topic-body {
+    padding: 0 22px 18px;
+    display: none;
+  }
+  .topic.open .topic-body { display: block; }
+
+  .materials-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .material {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border-radius: 10px;
+    border: 1px solid #eef2f7;
+    transition: all 0.2s;
+  }
+  .material:hover { background: #f1f5f9; }
+  .material-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .material-info { flex: 1; min-width: 0; }
+  .material-title {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .material-type {
+    font-size: 12px;
+    color: #64748b;
+  }
+  .material-link {
+    color: #10b981;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .material-link:hover { text-decoration: underline; }
+
+  .add-topic-btn {
+    width: 100%;
+    padding: 16px;
+    background: white;
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 500;
+    color: #64748b;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .add-topic-btn:hover {
+    border-color: #10b981;
+    color: #10b981;
+    background: #f0fdf4;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.5);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: white;
+    border-radius: 18px;
+    padding: 28px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: modalIn 0.25s ease-out;
+  }
+  @keyframes modalIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  .form-group { margin-bottom: 16px; }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #475569;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  /* Search results */
+  .search-results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .search-result-item {
+    background: white;
+    padding: 16px 20px;
+    border-radius: 12px;
+    border: 1px solid #eef2f7;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .search-result-item:hover {
+    border-color: #10b981;
+    transform: translateX(4px);
+  }
+  .search-result-class {
+    font-size: 12px;
+    color: #10b981;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .search-result-title {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 4px;
+  }
+  .search-result-topic {
+    font-size: 13px;
+    color: #64748b;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #94a3b8;
+  }
+  .empty-state .emoji { font-size: 60px; margin-bottom: 16px; }
+  .empty-state h3 { font-size: 18px; color: #475569; margin-bottom: 8px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1a2332;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    z-index: 2000;
+    transition: transform 0.3s;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .type-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+
+  @media (max-width: 640px) {
+    .header-inner { flex-direction: column; align-items: flex-start; }
+    .header-actions { width: 100%; }
+    .search-box input { width: 100%; }
+    .search-box input:focus { width: 100%; }
+    .search-box { flex: 1; }
+    .class-title-wrap h2 { font-size: 22px; }
+    .section-title { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container header-inner">
+    <div class="logo" onclick="goHome()">
+      <div class="logo-icon">🌿</div>
+      <div class="logo-text">
+        <h1>BioBank</h1>
+        <p>Цифрова скарбничка вчителя біології</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Пошук матеріалів..." oninput="handleSearch(this.value)">
+      </div>
+      <button class="btn btn-ghost" onclick="exportData()">📤 Експорт</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">📥 Імпорт</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="container" id="app"></div>
+</main>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+const DEFAULT_CLASSES = [
+  { id: '5', name: '5 клас', subtitle: 'Природничі науки', icon: '🌍', color: '#3b82f6' },
+  { id: '6', name: '6 клас', subtitle: 'Пізнаємо природу', icon: '🔬', color: '#8b5cf6' },
+  { id: '7', name: '7 клас', subtitle: 'Різноманітність організмів', icon: '🌿', color: '#10b981' },
+  { id: '8', name: '8 клас', subtitle: 'Біологія людини', icon: '🫀', color: '#ef4444' },
+  { id: '9', name: '9 клас', subtitle: 'Загальна біологія', icon: '🧬', color: '#a855f7' },
+  { id: '10', name: '10 клас', subtitle: 'Біологія і екологія', icon: '🦠', color: '#06b6d4' },
+  { id: '11', name: '11 клас', subtitle: 'Біологія і екологія. НМТ', icon: '🎓', color: '#f59e0b' },
+  { id: 'olymp', name: 'Олімпіади', subtitle: 'Підготовка та тренажери', icon: '🏆', color: '#eab308' },
+  { id: 'stem', name: 'STEM', subtitle: 'Досліди та експерименти', icon: '🧪', color: '#14b8a6' }
+];
+
+const MATERIAL_TYPES = {
+  wordwall: { name: 'Wordwall', icon: '🎮', bg: '#fef3c7', text: '#92400e' },
+  learningapps: { name: 'LearningApps', icon: '🧩', bg: '#dbeafe', text: '#1e40af' },
+  genially: { name: 'Genially', icon: '✨', bg: '#fce7f3', text: '#9d174d' },
+  mozabook: { name: 'mozaBook', icon: '📚', bg: '#e0e7ff', text: '#3730a3' },
+  kahoot: { name: 'Kahoot', icon: '🎯', bg: '#ede9fe', text: '#5b21b6' },
+  link: { name: 'Посилання', icon: '🔗', bg: '#f1f5f9', text: '#475569' },
+  video: { name: 'Відео', icon: '🎬', bg: '#fee2e2', text: '#991b1b' },
+  document: { name: 'Документ', icon: '📄', bg: '#f0fdf4', text: '#166534' }
+};
+
+let state = {
+  classes: [],
+  currentView: 'home',
+  currentClassId: null,
+  searchQuery: ''
+};
+
+// ============ STORAGE ============
+function loadData() {
+  const saved = localStorage.getItem('biobank_data');
+  if (saved) {
+    try {
+      state.classes = JSON.parse(saved);
+    } catch(e) {
+      state.classes = initClasses();
+    }
+  } else {
+    state.classes = initClasses();
+  }
+}
+function saveData() {
+  localStorage.setItem('biobank_data', JSON.stringify(state.classes));
+}
+function initClasses() {
+  return DEFAULT_CLASSES.map(c => ({ ...c, topics: [] }));
+}
+
+// ============ RENDER ============
+function render() {
+  const app = document.getElementById('app');
+  if (state.searchQuery) {
+    app.innerHTML = renderSearch();
+  } else if (state.currentView === 'home') {
+    app.innerHTML = renderHome();
+  } else if (state.currentView === 'class') {
+    app.innerHTML = renderClass();
+  }
+}
+
+function renderHome() {
+  let cards = state.classes.map(c => {
+    const totalMaterials = c.topics.reduce((sum, t) => sum + t.materials.length, 0);
+    return `
+      <div class="card" onclick="openClass('${c.id}')">
+        ${totalMaterials > 0 ? `<div class="card-badge">${totalMaterials}</div>` : ''}
+        <div class="card-icon">${c.icon}</div>
+        <div class="card-title">${c.name}</div>
+        <div class="card-subtitle">${c.subtitle}</div>
+        <div class="card-count">${totalMaterials} ${pluralize(totalMaterials, 'матеріал', 'матеріали', 'матеріалів')}</div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <h2 class="section-title">Навчальні розділи</h2>
+    <div class="grid">${cards}</div>
+  `;
+}
+
+function renderClass() {
+  const cls = state.classes.find(c => c.id === state.currentClassId);
+  if (!cls) return '';
+
+  const totalMaterials = cls.topics.reduce((sum, t) => sum + t.materials.length, 0);
+
+  let topicsHtml = cls.topics.map(t => {
+    const materialsHtml = t.materials.map(m => {
+      const typeInfo = MATERIAL_TYPES[m.type] || MATERIAL_TYPES.link;
+      return `
+        <div class="material">
+          <div class="material-icon" style="background:${typeInfo.bg};color:${typeInfo.text}">${typeInfo.icon}</div>
+          <div class="material-info">
+            <div class="material-title">${escapeHtml(m.title)}</div>
+            <div class="material-type">${typeInfo.name}</div>
+          </div>
+          ${m.url ? `<a class="material-link" href="${escapeHtml(m.url)}" target="_blank">Відкрити ↗</a>` : ''}
+          <div class="topic-actions">
+            <button class="icon-btn" onclick="event.stopPropagation();editMaterial('${cls.id}','${t.id}','${m.id}')" title="Редагувати">✏️</button>
+            <button class="icon-btn danger" onclick="event.stopPropagation();deleteMaterial('${cls.id}','${t.id}','${m.id}')" title="Видалити">🗑️</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="topic" id="topic-${t.id}">
+        <div class="topic-header" onclick="toggleTopic('${t.id}')">
+          <div class="topic-title">
+            <span class="arrow">▶</span>
+            📁 ${escapeHtml(t.name)}
+            <span class="type-badge" style="background:#f1f5f9;color:#64748b">${t.materials.length}</span>
+          </div>
+          <div class="topic-actions">
+            <button class="icon-btn" onclick="event.stopPropagation();editTopic('${cls.id}','${t.id}')" title="Редагувати">✏️</button>
+            <button class="icon-btn danger" onclick="event.stopPropagation();deleteTopic('${cls.id}','${t.id}')" title="Видалити">🗑️</button>
+          </div>
+        </div>
+        <div class="topic-body">
+          <div class="materials-list">${materialsHtml || '<div style="color:#94a3b8;font-size:13px;padding:8px 0">Матеріалів ще немає</div>'}</div>
+          <button class="btn btn-primary btn-sm" onclick="addMaterial('${cls.id}','${t.id}')">+ Додати матеріал</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="class-header">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <div class="class-title-wrap">
+        <h2>${cls.icon} ${cls.name}</h2>
+        <p>${cls.subtitle} · ${totalMaterials} ${pluralize(totalMaterials, 'матеріал', 'матеріали', 'матеріалів')}</p>
+      </div>
+    </div>
+    <div class="topics-list">
+      ${topicsHtml}
+      <button class="add-topic-btn" onclick="addTopic('${cls.id}')">+ Додати нову тему / підпапку</button>
+    </div>
+  `;
+}
+
+function renderSearch() {
+  const q = state.searchQuery.toLowerCase();
+  const results = [];
+  state.classes.forEach(c => {
+    c.topics.forEach(t => {
+      t.materials.forEach(m => {
+        if (m.title.toLowerCase().includes(q) || (t.name.toLowerCase().includes(q))) {
+          results.push({ class: c, topic: t, material: m });
+        }
+      });
+    });
+  });
+
+  if (results.length === 0) {
+    return `
+      <div class="class-header">
+        <button class="back-btn" onclick="clearSearch()">←</button>
+        <div class="class-title-wrap">
+          <h2>🔍 Пошук: "${escapeHtml(state.searchQuery)}"</h2>
+        </div>
+      </div>
+      <div class="empty-state">
+        <div class="emoji">🔎</div>
+        <h3>Нічого не знайдено</h3>
+        <p>Спробуйте інший запит</p>
+      </div>
+    `;
+  }
+
+  const items = results.map(r => {
+    const typeInfo = MATERIAL_TYPES[r.material.type] || MATERIAL_TYPES.link;
+    return `
+      <div class="search-result-item" onclick="openClass('${r.class.id}');setTimeout(()=>{const el=document.getElementById('topic-${r.topic.id}');if(el){el.classList.add('open');el.scrollIntoView({behavior:'smooth',block:'center'});}},100)">
+        <div class="search-result-class">${r.class.icon} ${r.class.name}</div>
+        <div class="search-result-title">${typeInfo.icon} ${escapeHtml(r.material.title)} <span class="type-badge" style="background:${typeInfo.bg};color:${typeInfo.text}">${typeInfo.name}</span></div>
+        <div class="search-result-topic">📁 ${escapeHtml(r.topic.name)}</div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="class-header">
+      <button class="back-btn" onclick="clearSearch()">←</button>
+      <div class="class-title-wrap">
+        <h2>🔍 Пошук: "${escapeHtml(state.searchQuery)}"</h2>
+        <p>Знайдено: ${results.length} ${pluralize(results.length, 'результат', 'результати', 'результатів')}</p>
+      </div>
+    </div>
+    <div class="search-results">${items}</div>
+  `;
+}
+
+// ============ ACTIONS ============
+function goHome() {
+  state.currentView = 'home';
+  state.currentClassId = null;
+  render();
+}
+function openClass(id) {
+  state.currentView = 'class';
+  state.currentClassId = id;
+  render();
+}
+function toggleTopic(id) {
+  const el = document.getElementById('topic-' + id);
+  if (el) el.classList.toggle('open');
+}
+function handleSearch(val) {
+  state.searchQuery = val.trim();
+  render();
+}
+function clearSearch() {
+  state.searchQuery = '';
+  document.getElementById('searchInput').value = '';
+  render();
+}
+
+// Topics
+function addTopic(classId) {
+  showModal(`
+    <h3>📁 Нова тема</h3>
+    <div class="form-group">
+      <label>Назва теми</label>
+      <input type="text" id="topicName" placeholder="Наприклад: Клітинна будова організмів">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Скасувати</button>
+      <button class="btn btn-primary" onclick="saveTopic('${classId}')">Створити</button>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('topicName').focus(), 100);
+}
+function saveTopic(classId) {
+  const name = document.getElementById('topicName').value.trim();
+  if (!name) { toast('Введіть назву теми'); return; }
+  const cls = state.classes.find(c => c.id === classId);
+  cls.topics.push({ id: 't_' + Date.now(), name, materials: [] });
+  saveData();
+  closeModal();
+  render();
+  toast('Тему створено');
+}
+function editTopic(classId, topicId) {
+  const cls = state.classes.find(c => c.id === classId);
+  const topic = cls.topics.find(t => t.id === topicId);
+  showModal(`
+    <h3>✏️ Редагувати тему</h3>
+    <div class="form-group">
+      <label>Назва теми</label>
+      <input type="text" id="topicName" value="${escapeHtml(topic.name)}">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" onclick="deleteTopic('${classId}','${topicId}')">Видалити</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Скасувати</button>
+      <button class="btn btn-primary" onclick="updateTopic('${classId}','${topicId}')">Зберегти</button>
+    </div>
+  `);
+}
+function updateTopic(classId, topicId) {
+  const name = document.getElementById('topicName').value.trim();
+  if (!name) { toast('Введіть назву'); return; }
+  const cls = state.classes.find(c => c.id === classId);
+  const topic = cls.topics.find(t => t.id === topicId);
+  topic.name = name;
+  saveData();
+  closeModal();
+  render();
+  toast('Тему оновлено');
+}
+function deleteTopic(classId, topicId) {
+  if (!confirm('Видалити тему та всі матеріали в ній?')) return;
+  const cls = state.classes.find(c => c.id === classId);
+  cls.topics = cls.topics.filter(t => t.id !== topicId);
+  saveData();
+  closeModal();
+  render();
+  toast('Тему видалено');
+}
+
+// Materials
+function addMaterial(classId, topicId) {
+  showModal(materialForm(classId, topicId));
+  setTimeout(() => document.getElementById('matTitle').focus(), 100);
+}
+function editMaterial(classId, topicId, matId) {
+  const cls = state.classes.find(c => c.id === classId);
+  const topic = cls.topics.find(t => t.id === topicId);
+  const mat = topic.materials.find(m => m.id === matId);
+  showModal(materialForm(classId, topicId, mat));
+}
+function materialForm(classId, topicId, mat = null) {
+  const isEdit = !!mat;
+  const typesHtml = Object.entries(MATERIAL_TYPES).map(([k, v]) =>
+    `<option value="${k}" ${mat && mat.type === k ? 'selected' : ''}>${v.icon} ${v.name}</option>`
+  ).join('');
+  return `
+    <h3>${isEdit ? '✏️ Редагувати' : '➕ Додати'} матеріал</h3>
+    <div class="form-group">
+      <label>Назва</label>
+      <input type="text" id="matTitle" value="${isEdit ? escapeHtml(mat.title) : ''}" placeholder="Наприклад: Інтерактивна вправа">
+    </div>
+    <div class="form-group">
+      <label>Тип матеріалу</label>
+      <select id="matType">${typesHtml}</select>
+    </div>
+    <div class="form-group">
+      <label>Посилання (URL)</label>
+      <input type="url" id="matUrl" value="${isEdit && mat.url ? escapeHtml(mat.url) : ''}" placeholder="https://...">
+    </div>
+    <div class="modal-actions">
+      ${isEdit ? `<button class="btn btn-danger" onclick="deleteMaterial('${classId}','${topicId}','${mat.id}')">Видалити</button>` : ''}
+      <button class="btn btn-secondary" onclick="closeModal()">Скасувати</button>
+      <button class="btn btn-primary" onclick="saveMaterial('${classId}','${topicId}'${isEdit ? ",'" + mat.id + "'" : ''})">${isEdit ? 'Зберегти' : 'Додати'}</button>
+    </div>
+  `;
+}
+function saveMaterial(classId, topicId, matId = null) {
+  const title = document.getElementById('matTitle').value.trim();
+  const type = document.getElementById('matType').value;
+  const url = document.getElementById('matUrl').value.trim();
+  if (!title) { toast('Введіть назву'); return; }
+  const cls = state.classes.find(c => c.id === classId);
+  const topic = cls.topics.find(t => t.id === topicId);
+  if (matId) {
+    const mat = topic.materials.find(m => m.id === matId);
+    mat.title = title; mat.type = type; mat.url = url;
+  } else {
+    topic.materials.push({ id: 'm_' + Date.now(), title, type, url });
+  }
+  saveData();
+  closeModal();
+  render();
+  toast(matId ? 'Матеріал оновлено' : 'Матеріал додано');
+}
+function deleteMaterial(classId, topicId, matId) {
+  if (!confirm('Видалити матеріал?')) return;
+  const cls = state.classes.find(c => c.id === classId);
+  const topic = cls.topics.find(t => t.id === topicId);
+  topic.materials = topic.materials.filter(m => m.id !== matId);
+  saveData();
+  closeModal();
+  render();
+  toast('Матеріал видалено');
+}
+
+// Export / Import
+function exportData() {
+  const data = JSON.stringify(state.classes, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `biobank_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Дані експортовано');
+}
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (Array.isArray(data)) {
+        state.classes = data;
+        saveData();
+        render();
+        toast('Дані імпортовано успішно');
+      } else {
+        toast('Невірний формат файлу');
+      }
+    } catch(err) {
+      toast('Помилка читання файлу');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// Modal
+function showModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+}
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target.id === 'modal') closeModal();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// Toast
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Utils
+function pluralize(n, one, few, many) {
+  const mod10 = n % 10, mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
+  return many;
+}
+function escapeHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Init
+loadData();
+render();
+</script>
+</body>
+</html>
